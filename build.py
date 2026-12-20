@@ -47,6 +47,14 @@ for file in out.rglob("*"):
         if file.suffix.lower() in {".key",".pem",".db",".log",".crt",".sqlite",".pfx",".env"}:
             raise ValueError(file.name)
         raw=file.read_bytes().lower()
+        # The upstream cryptography wheel contains Rust source locations from
+        # its own GitHub runner. Ignore only that exact upstream path prefix
+        # in the scan, and only for the unmodified installed extension.
+        if os.getenv("GITHUB_ACTIONS")=="true" and file.name=="_rust.pyd":
+            vendor=metadata.distribution("cryptography").locate_file("cryptography/hazmat/bindings/_rust.pyd")
+            if file.read_bytes()!=vendor.read_bytes():
+                raise ValueError("Unexpected cryptography extension")
+            raw=raw.replace(b"c:\\users\\runneradmin\\.cargo\\registry\\src\\",b"")
         for value in (str(Path.home()),os.environ["USERNAME"]+"\\",os.environ["USERNAME"]+"/","-----BEGIN PRIVATE KEY-----"):
             if any(value.lower().encode(enc) in raw for enc in ["utf-8","utf-16le"]):
                 raise ValueError("Private path or key: "+file.name)
