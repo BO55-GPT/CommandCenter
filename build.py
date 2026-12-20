@@ -67,7 +67,9 @@ with tempfile.TemporaryDirectory() as tmp:
     with zipfile.ZipFile(archive) as z:
         z.extractall(tmp)
     exe=Path(tmp)/"CommandCenter"/"CommandCenter.exe"
-    subprocess.run([exe,"--self-test"],cwd=tmp,check=True,timeout=45)
+    # A slow storage query can outlive the sampler. Its inherited working
+    # directory must not hold the extracted directory open on Windows.
+    subprocess.run([exe,"--self-test"],cwd=Path(tmp).parent,check=True,timeout=45)
 checksum=hashlib.sha256(archive.read_bytes()).hexdigest()
 archive.with_suffix(".zip.sha256").write_text(checksum+"  "+archive.name+"\n",encoding="ascii")
 print(archive,checksum)
