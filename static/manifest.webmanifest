@@ -1,0 +1,5 @@
+{
+ "name":"Command Center", "short_name":"Command", "start_url":"/", "scope":"/",
+ "display":"standalone", "background_color":"#090e1b", "theme_color":"#090e1b",
+ "icons":[{"src":"/icon.png","sizes":"512x512","type":"image/png","purpose":"any maskable"}]
+}

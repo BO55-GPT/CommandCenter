@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#090e1b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Command Center">
+  <link rel="apple-touch-icon" href="/icon.png">
+  <link rel="icon" href="/icon.png">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <title>Command Center</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script defer src="/static/language.js"></script>
+  <script defer src="/static/ui.js"></script>
+  <script defer src="/static/lab.js"></script>
+  <script defer src="/static/air.js"></script>
+</head>
+<body>
+
+<main id="startup" class="glass login">
+  <img src="/icon.png" alt="" width="68"><h1>Command Center</h1>
+  <p id="welcome">Подключение к компьютеру…</p>
+  <form id="loginForm" hidden>
+    <label>Устройство<input id="deviceName" required maxlength="32" autocomplete="off" placeholder="Мой iPhone"></label>
+    <label>Одноразовый код с ПК<input id="pass" required inputmode="numeric" pattern="[0-9]{8}" maxlength="8" autocomplete="off" placeholder="8 цифр"></label>
+    <button class="primary">Подключиться</button>
+  </form>
+  <button id="retry" hidden>Повторить</button>
+</main>
+<div id="shell" hidden>
+  <header><div class="wrap bar">
+    <strong class="brand"><img src="/icon.png" alt="">Command Center</strong>
+    <nav class="tabs">
+      <button data-go="home" class="selected"><i data-i="grid"></i>Обзор</button>
+      <button data-go="lab"><i data-i="cpu"></i>Датчики</button>
+      <button data-go="air"><i data-i="air"></i>AirLink<span id="badge" hidden></span></button>
+      <button data-go="codex"><i data-i="terminal"></i>Codex</button>
+    </nav>
+    <div class="row"><small id="status" class="live">В сети</small>
+    <button id="settings" class="square" title="Настройки" aria-label="Настройки"><i data-i="settings"></i></button></div>
+  </div></header>
+  <main class="wrap">
+    <div id="lost" hidden>Нет соединения. Показаны последние данные. Переподключение…</div>
+    <section id="home">
+      <div class="heading"><div><h1>Обзор системы</h1><div class="sub"><i data-i="pc"></i><span id="host"></span><span class="dot">·</span><time id="clock"></time></div></div>
+        <div class="row controls"><div class="tabs" id="span">
+          <button data-span="60" class="selected">1 мин</button><button data-span="300">5 мин</button><button data-span="900">15 мин</button><button data-span="3600">1 ч</button><button data-span="21600">6 ч</button><button data-span="86400">24 ч</button></div>
+          <button id="edit" title="Настроить виджеты" aria-label="Настроить виджеты" class="square"><i data-i="sliders"></i></button>
+        </div>
+      </div>
+      <div id="panels" class="grid"></div>
+      <footer><span id="history"></span><button class="link pc" id="address"></button></footer>
+    </section>
+    <section id="lab" hidden>
+      <div class="heading"><h1>Датчики</h1><select id="mode" aria-label="Раздел"><option>Все датчики</option><option>Температура</option><option>Питание</option><option class="pc">Компьютер</option><option class="pc">Процессы</option><option class="pc">Игровые сессии</option><option class="pc">Сеть</option><option class="pc">Заряд устройств</option></select></div>
+      <article class="glass"><div class="row"><input type="search" id="filter" placeholder="Поиск"><button id="export">CSV</button></div><div id="labContent"></div></article>
+    </section>
+    <section id="air" hidden>
+      <div class="heading"><div><h1>AirLink</h1><div class="sub" id="airStatus"></div></div>
+        <button class="primary pc pair"><i data-i="plus"></i>Подключить</button></div>
+      <div class="cols">
+        <article class="glass">
+          <h2>Отправить</h2>
+          <label>Кому<select id="target"></select></label>
+          <div class="tabs kinds" id="kinds"><button data-kind="file" class="selected">Файлы</button><button data-kind="text">Текст</button><button data-kind="link">Ссылка</button><button data-kind="prompt">Промпт</button><button data-kind="code">Код</button></div>
+          <input type="file" hidden id="files" multiple>
+          <button id="drop"><i data-i="upload"></i><strong>Выбрать файлы</strong><small>Или перетащите их сюда · до 4 ГБ каждый</small></button>
+          <textarea hidden id="text" maxlength="65536" placeholder="Введите текст"></textarea>
+          <div id="queue"></div>
+          <button class="primary full" id="send"><i data-i="send"></i>Отправить</button>
+          <p class="note" id="destHint"></p>
+        </article>
+        <article class="glass">
+          <div class="spread"><h2>История передач</h2><button class="link pc" id="clear" title="Очистить историю">Очистить</button></div>
+          <input id="findMessages" type="search" placeholder="Найти передачу"><div id="messages"></div><button id="more" class="full" hidden>Показать ещё</button>
+        </article>
+      </div>
+    </section>
+    <section id="codex" hidden>
+      <div class="heading"><div><h1>Лимиты Codex</h1><div class="sub" id="source"></div></div>
+        <button class="pc" id="quotaEdit"><i data-i="sliders"></i>Источник</button></div>
+      <div id="budgets" class="cols"></div><div id="usage"></div>
+      <p class="note">Показан остаток доступного использования. После сброса ждём новых данных. В автоматическом режиме проверка выполняется каждые 5 минут.</p>
+    </section>
+  </main>
+</div>
+<dialog id="modal" class="glass">
+  <div class="spread"><h2 id="modalTitle"></h2><button id="close" class="square" aria-label="Закрыть"><i data-i="x"></i></button></div>
+  <div id="body"></div>
+  <output id="modalMsg" role="status"></output>
+</dialog>
+<div id="transfer" hidden class="glass"><div class="spread"><b id="operation"></b><button id="cancel" class="link">Отмена</button></div><progress id="progress" max="1"></progress><small id="rate"></small></div>
+<output id="toast" role="status" hidden></output>
+</body></html>

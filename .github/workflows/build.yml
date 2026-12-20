@@ -1,0 +1,28 @@
+name: Windows
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  portable:
+    runs-on: windows-2022
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          architecture: x64
+      - run: python -m pip install -r requirements.txt pyinstaller==6.22.3
+      - run: python -m unittest -v test_center
+      - run: python build.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CommandCenter-win-x64
+          path: dist/*.zip*
+          if-no-files-found: error
